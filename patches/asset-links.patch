@@ -1,0 +1,35 @@
+diff --git a/skills/venice-sandbox-new-tab/SKILL.md b/skills/venice-sandbox-new-tab/SKILL.md
+--- a/skills/venice-sandbox-new-tab/SKILL.md
++++ b/skills/venice-sandbox-new-tab/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: venice-sandbox-new-tab
+-description: Open a rendered HTML sandbox artifact in a new browser tab from inside its sandboxed iframe. Covers the anchor-not-button rule, preparing the href on pointerdown and contextmenu before the native menu builds, the no-preventDefault rule, blob and data-URI targets, the left-click escalation chain when popups are blocked, opaque-origin failures, and the self-contained artifact constraints the snapshot depends on.
++description: Open a rendered HTML sandbox artifact in a new browser tab from inside its sandboxed iframe, and hand over a generated file from the same control. Covers the anchor-not-button rule, preparing the href on pointerdown and contextmenu before the native menu builds, the no-preventDefault rule, blob and data-URI targets, the download attribute and filename for files, a drop-in launcher and invariant validator, the left-click escalation chain when popups are blocked, opaque-origin failures, and the self-contained artifact constraints the snapshot depends on.
+ ---
+ 
+ # Sandbox: open artifact in new tab
+@@ -100,6 +100,16 @@
+ 
+ Rendering the document to fill the blob is [`venice-sandbox-pdf`](../venice-sandbox-pdf/SKILL.md).
+ 
++## Reference implementation
++
++`assets/launch-file.js` arms an open/save pair with revoke-on-rearm and a failure path. `assets/validate.js` asserts every invariant and returns pass/fail records for `console.table`. `assets/demo.html` runs both.
++
++```js
++import { createLauncher } from './launch-file.js';
++const launcher = createLauncher(openA, saveA, { saveLabel: 'Save the PDF' });
++launcher.arm(blob, 'document.pdf');   // throws on an empty blob
++```
++
++The module cannot fix a nested anchor — markup discipline stays manual, which is why the validator exists. Run it before shipping. Reasoning for each invariant, and a failure-to-rule table, are in [`references/file-launch.md`](references/file-launch.md).
++
+ ## Errors
+ 
+ | Symptom | Cause | Fix |
+@@ -118,4 +128,5 @@
+ - Left click is still subject to popup blocking. If you support it, escalate in order — write into a blank window, then blob, then programmatic anchor click, then in-place navigation — and report which ran.
+-- Cross-links: [`venice-create-video`](../venice-create-video/SKILL.md) and [`venice-video`](../venice-video/SKILL.md) for artifacts that queue renders; [`venice-sandbox-pdf`](../venice-sandbox-pdf/SKILL.md) for documents rendered to a file; [`venice-api-overview`](../venice-api-overview/SKILL.md) for base-URL and key conventions if the artifact also calls the API.
++- Cross-links: [`venice-create-video`](../venice-create-video/SKILL.md) and [`venice-video`](../venice-video/SKILL.md) for artifacts that queue renders; [`venice-sandbox-pdf`](../venice-sandbox-pdf/SKILL.md) for documents rendered to a file; [`venice-api-overview`](../venice-api-overview/SKILL.md) for base-URL and key conventions if the artifact also calls the API.
++- A validator that passes on a nested anchor is a validator you ran on the wrong page. Check `parentElement === document.body` first; it catches the majority of real breakage.

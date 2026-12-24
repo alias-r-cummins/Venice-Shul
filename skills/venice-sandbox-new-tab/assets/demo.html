@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>launch-file demo</title>
+<style>
+  body{margin:0;font:13px/1.5 system-ui,sans-serif}
+  a.dl{display:block;box-sizing:border-box;width:100%;padding:15px 12px;margin:0 0 8px;
+    border:2px dashed #999;border-radius:8px;text-align:center;font-size:14px;
+    font-weight:700;text-decoration:none;color:#666}
+  a.dl[data-armed="1"]{border-style:solid;border-color:transparent;background:#16a34a;color:#fff;cursor:pointer}
+  a#saveA[data-armed="1"]{background:#eee;color:#222;border:2px solid #ccc}
+  ul{font:12px ui-monospace,monospace}
+</style></head>
+<body>
+<a class="dl" id="openA" target="_blank" rel="noopener">Arming…</a>
+<a class="dl" id="saveA" download="demo.txt">Arming…</a>
+<ul id="results"></ul>
+<script type="module">
+import { createLauncher } from './launch-file.js';
+import { validate } from './validate.js';
+const openA = document.getElementById('openA'), saveA = document.getElementById('saveA');
+const launcher = createLauncher(openA, saveA, { saveLabel: 'Save' });
+try {
+  const blob = new Blob(['hello from launch-file\n'], { type: 'text/plain' });
+  launcher.arm(blob, 'demo.txt');
+  for (const r of validate(openA, saveA, blob)) {
+    const li = document.createElement('li');
+    li.textContent = (r.ok ? 'PASS  ' : 'FAIL  ') + r.name;
+    li.style.color = r.ok ? 'green' : 'crimson';
+    document.getElementById('results').appendChild(li);
+  }
+} catch (e) { launcher.fail(e.message); }
+</script>
+</body></html>
