@@ -1,39 +1,24 @@
 # PR notes
 
-Assets and a reference file for the existing `venice-sandbox-new-tab` skill. No new skill folder — the anchor surface is already there, and a second one would duplicate it.
+Supersedes the patch-based approach. `SKILL.md` is now complete and the folder loads as a skill on its own.
 
-**Applies on top of** `patches/venice-sandbox-new-tab.patch` from the earlier PR (the "Files, not snapshots" section). Merge that first or the hunks will conflict.
+## What changed
 
-`CONTRIBUTING.md` permits supporting files alongside `SKILL.md`, referenced relatively.
+- `SKILL.md` added — frontmatter, both prior changes folded in ("Files, not snapshots", "Reference implementation"), description extended, two error rows added, one gotcha added.
+- Folder `README.md` added — human orientation, file table, use snippet.
+- Root `README.md` added — repo orientation.
+- `patches/` retained as a review trail, no longer load-bearing.
 
-## Contents
+## Why the folder didn't load before
 
-- `assets/launch-file.js` — arm/fail/disarm with revoke-on-rearm
-- `assets/validate.js` — seven invariant checks, returns records
-- `assets/demo.html` — runnable page, imports both
-- `references/file-launch.md` — invariant reasoning and failure-to-rule table
-- `patches/asset-links.patch` — SKILL.md wiring, description, one gotcha
+The earlier bundles shipped a diff against the upstream `SKILL.md`, not the file. Applied to a repo that has no upstream `SKILL.md`, a diff has nothing to patch, so the folder contained assets and references but no skill: no frontmatter, no body, nothing for a runtime to discover.
 
 ## Review checklist
 
-- [x] No new skill folder
-- [x] Supporting files relative to `SKILL.md`
-- [x] Assets are dependency-free ES modules
-- [x] Demo is self-validating
+- [x] Frontmatter `name` + `description`, concrete
+- [x] Surface table
+- [x] Errors and Gotchas
+- [x] Cross-links
+- [x] Assets and references relative to `SKILL.md`
 - [x] No new hosts, no curl, no secrets
-- [ ] Verify patch applies after the earlier one
-
-## Commit message
-
-```
-Add launcher and validator assets to sandbox-new-tab
-
-The skill states the invariants in prose, which is right, but prose does not
-run. Ship the implementation: a launcher with revoke-on-rearm and a failure
-path, a validator that asserts all seven runtime-checkable invariants, and a
-demo that runs both.
-
-Markup discipline stays manual — a nested anchor cannot be fixed from inside
-the module — so the validator is the enforcement point, and the SKILL.md now
-says to run it before shipping rather than after a report.
-```
+- [x] Folder loads without any patch applied
